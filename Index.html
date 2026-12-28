@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موتو ستور | Moto Store</title>
+  <style>
+    :root{--bg:#0a0b0e;--card:#13161d;--card2:#1a1e28;--line:#2a3040;--txt:#f5f6f8;--muted:#a4acb9;--red:#dc1f2f;--gold:#d4af37}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,Arial,sans-serif}
+    body{background:var(--bg);color:var(--txt);padding-bottom:92px}
+    header{position:sticky;top:0;z-index:20;background:rgba(10,11,14,.96);border-bottom:1px solid var(--line);padding:12px 14px}
+    .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .wrap{max-width:1080px;margin:0 auto;padding:14px}
+    .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+    .brands{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .b-btn{border:1px solid var(--line);background:var(--card2);color:var(--gold);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+    .b-btn.active{background:var(--red);color:#fff;border-color:var(--red)}
+    .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+    .c-btn{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+    .c-btn.active{border-color:var(--gold);color:var(--gold);background:#231c0d}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+    .btn{border:0;border-radius:10px;padding:9px;font-weight:800;cursor:pointer;width:100%}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-gold{background:var(--gold);color:#111}
+    .drawer{display:none;border:1px solid var(--gold);background:#1b160d;border-radius:12px;padding:12px;margin-bottom:12px}
+    .drawer.show{display:block}
+    .cart-bar{position:fixed;bottom:0;left:0;right:0;background:#10131a;border-top:1px solid var(--line);padding:10px 14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <strong>موتو ستور • Moto Store — 01121841818</strong>
+      <div style="display:flex;gap:6px">
+        <button class="c-btn active" id="mRetail" onclick="setMode('retail')">قطاعي</button>
+        <button class="c-btn" id="mWholesale" onclick="setMode('wholesale')">جملة</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="box">
+      <div class="row">
+        <strong>البراندات والشركات (اضغط لفتح صفحة البراند)</strong>
+        <button class="b-btn" onclick="openBrand('')">عرض الكل</button>
+      </div>
+      <div class="brands" id="brandBar"></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--muted)">توصيل مجاني: إمبابة، المهندسين، الدقي، بشتيل • Iyad1700@gmail.com</div>
+    </section>
+
+    <section id="brandDrawer" class="drawer">
+      <div class="row">
+        <strong id="drawerTitle"></strong>
+        <button class="b-btn" onclick="openBrand('')">إغلاق الفلتر</button>
+      </div>
+      <p id="drawerInfo" style="font-size:13px;color:var(--muted);margin-top:6px"></p>
+    </section>
+
+    <div class="cats" id="catBar"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="row wrap" style="padding:0">
+      <strong id="sum">السلة: 0</strong>
+      <button class="btn btn-gold" style="width:auto;padding:9px 16px" onclick="sendWA()">إرسال الطلب واتساب</button>
+    </div>
+  </div>
+
+  <script>
+    const WA='201121841818';
+    const BRANDS=['ACSA MOTOR OIL','Putoline','Mobil','Shell','Total','Caltex','Forma','Mannol','Motul','Wolf','Repsol','BS','LS2','MRC','King Tire','Pirelli'];
+    const CATS=['الكل','زيوت','فلاتر','إطارات','خوذ','إكسسوارات','كهرباء','جر','محرك','تعليق','هيكل','عناية','باقات صيانة'];
+    const ITEMS=[
+      {id:1,brand:'ACSA MOTOR OIL',cat:'زيوت',name:'زيت محرك 20W-50',r:240,w:190},
+      {id:2,brand:'Putoline',cat:'زيوت',name:'زيت تخليقي 10W-40',r:520,w:430},
+      {id:3,brand:'Mobil',cat:'زيوت',name:'زيت 4T 20W-50',r:290,w:235},
+      {id:4,brand:'Shell',cat:'زيوت',name:'Advance AX7 10W-40',r:360,w:295},
+      {id:5,brand:'Total',cat:'زيوت',name:'Hi-Perf 20W-50',r:265,w:215},
+      {id:6,brand:'Caltex',cat:'زيوت',name:'Havoline 4T',r:255,w:205},
+      {id:7,brand:'Mannol',cat:'زيوت',name:'4-Takt 10W-40',r:330,w:270},
+      {id:8,brand:'Motul',cat:'زيوت',name:'7100 10W-50',r:640,w:530},
+      {id:9,brand:'Wolf',cat:'زيوت',name:'OfficialTech 4T',r:380,w:315},
+      {id:10,brand:'Repsol',cat:'زيوت',name:'Moto Rider',r:285,w:230},
+      {id:11,brand:'Forma',cat:'عناية',name:'مجموعة عناية وجنزير',r:210,w:165},
+      {id:12,brand:'ACSA MOTOR OIL',cat:'فلاتر',name:'فلتر زيت أصلي',r:130,w:95},
+      {id:13,brand:'Pirelli',cat:'إطارات',name:'إطار رياضي خلفي',r:2850,w:2420},
+      {id:14,brand:'King Tire',cat:'إطارات',name:'إطار يومي',r:1450,w:1190},
+      {id:15,brand:'MRC',cat:'إطارات',name:'إطار أمامي/خلفي',r:1350,w:1110},
+      {id:16,brand:'LS2',cat:'خوذ',name:'خوذة كاملة',r:2650,w:2200},
+      {id:17,brand:'BS',cat:'إكسسوارات',name:'إكسسوار وحماية',r:950,w:760},
+      {id:18,brand:'Putoline',cat:'كهرباء',name:'مكونات كهرباء',r:780,w:610},
+      {id:19,brand:'Putoline',cat:'جر',name:'طقم جر وجنزير',r:1890,w:1540},
+      {id:20,brand:'Motul',cat:'محرك',name:'إضافات ومعالجة محرك',r:460,w:370},
+      {id:21,brand:'Shell',cat:'تعليق',name:'زيت ومساعدات تعليق',r:410,w:330},
+      {id:22,brand:'BS',cat:'هيكل',name:'أجزاء هيكل وواقيات',r:1150,w:920},
+      {id:23,brand:'ACSA MOTOR OIL',cat:'باقات صيانة',name:'باقة غيار + فلتر',r:360,w:280}
+    ];
+    let mode='retail', activeBrand='', activeCat='الكل', cart={};
+
+    function setMode(m){mode=m;mRetail.classList.toggle('active',m==='retail');mWholesale.classList.toggle('active',m==='wholesale');render();}
+    function openBrand(b){activeBrand=b;const d=brandDrawer;d.classList.toggle('show',Boolean(b));drawerTitle.textContent='الشركة / البراند: '+b;drawerInfo.textContent='عرض جميع الأصناف المتاحة تحت '+b+' مع إمكانية الإضافة المباشرة للطلب.';renderBars();render();}
+    function setCat(c){activeCat=c;renderBars();render();}
+    function add(id){cart[id]=(cart[id]||0)+1;renderSum();}
+    function priceOf(x){return mode==='wholesale'?x.w:x.r;}
+    function renderBars(){
+      brandBar.innerHTML=BRANDS.map(b=>`<button class="b-btn ${activeBrand===b?'active':''}" onclick="openBrand('${b}')">${b}</button>`).join('');
+      catBar.innerHTML=CATS.map(c=>`<button class="c-btn ${activeCat===c?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+    }
+    function render(){
+      const list=ITEMS.filter(x=>(!activeBrand||x.brand===activeBrand)&&(activeCat==='الكل'||x.cat===activeCat));
+      grid.innerHTML=list.map(x=>`<article class="card"><div><small style="color:var(--gold)">${x.brand} • ${x.cat}</small><h3 style="font-size:14px;margin-top:4px">${x.name}</h3></div><div><div style="font-weight:900;margin-bottom:6px">${priceOf(x)} ج.م (${mode==='wholesale'?'جملة':'قطاعي'})</div><button class="btn btn-red" onclick="add(${x.id})">أضف للطلب</button></div></article>`).join('');
+      renderSum();
+    }
+    function renderSum(){
+      let n=0,t=0;
+      for(const [id,q] of Object.entries(cart)){const x=ITEMS.find(i=>i.id==id);if(x){n+=q;t+=priceOf(x)*q;}}
+      sum.textContent=`السلة: ${n} صنف • ${t} ج.م`;
+    }
+    function sendWA(){
+      const lines=Object.entries(cart).map(([id,q])=>{const x=ITEMS.find(i=>i.id==id);return x?`- ${x.brand} ${x.name} (${q}) = ${priceOf(x)*q} ج.م`:'';}).filter(Boolean);
+      const msg=['طلب موتو ستور ('+(mode==='wholesale'?'جملة':'قطاعي')+')','توصيل مجاني: إمبابة، المهندسين، الدقي، بشتيل',...lines].join('\n');
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+    }
+    renderBars();render();
+  </script>
+</body>
+</html>
